@@ -2,5 +2,5 @@
   <Project Path="Analyzers/EntityFrameworkCore.Locking.Npgsql.Analyzers.csproj" />
   <Project Path="Common/EntityFrameworkCore.Locking.Common.csproj" />
   <Project Path="Npgsql/EntityFrameworkCore.Locking.Npgsql.csproj" />
-  <Project Path="Tests/EntityFrameworkCore.Locking.Npgsql.Tests.csproj" />
+  <Project Path="Tests/Npgsql/Tests.csproj" />
 </Solution>

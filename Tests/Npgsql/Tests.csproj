@@ -7,8 +7,8 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Analyzers\EntityFrameworkCore.Locking.Npgsql.Analyzers.csproj" />
-    <ProjectReference Include="..\Npgsql\EntityFrameworkCore.Locking.Npgsql.csproj" />
+    <ProjectReference Include="..\..\Analyzers\EntityFrameworkCore.Locking.Npgsql.Analyzers.csproj" />
+    <ProjectReference Include="..\..\Npgsql\EntityFrameworkCore.Locking.Npgsql.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />

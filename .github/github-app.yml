@@ -1,0 +1,14 @@
+instructions: |-
+  Structure projects and tests based on provider.
+  Are focusing on addresssing ROW and TABLE level locking.
+  Each provider gets its own package and test project. 
+  Two tier testing:
+  1. Test agains official syntax. Retrieve known select syntax graph, and use a syntax analyzer to determine if the generated syntax matches the grapt.
+  2. Also test agains different versions of the rdbms using in-memory database if supported. Rely on docker for testing if needed. The test is not targeting the lock behavior just the real engine accepting the syntax. 
+  
+  Create minimal test cases for each individual API (extension method), and for any complex one where the fluent API is called multiple times with different combinations. The real-life-rdbms test should address a few complex cases with different parameter combinations. These should run only if the syntax-graph based test all pass. We only support RDBM versions that are officially supported. Any backwards compatibility that exists can be made vailable in the package relase documentation.
+  
+  The descpition of a package should always state which versions it was tested against. We address all versions officially supported by the RDBMS vendor. But some versions might differ in supported locking alternatives. The tests should align with the rdbms versioning. In that case the XML comment of the API should clearly state which versions it can be used against. Major versions and breaking changes are addressed only. Backward compatibility and general usability is more important than addressing some new fancy locking feature.
+automation:
+  auto_issue_session: true
+  remote_control: false
