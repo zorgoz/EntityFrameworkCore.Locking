@@ -119,7 +119,9 @@ public static class Extensions
     /// The lock is applied only if the row-lock interceptor and the context options configuration
     /// are registered. It is acquired when the query executes, so the operation should run inside
     /// a transaction; PostgreSQL releases the lock when that transaction ends. This method targets
-    /// <typeparamref name="TEntity"/> and does not execute the query itself.
+    /// <typeparamref name="TEntity"/> and does not execute the query itself. When EF Core forks a
+    /// query with <c>AsSplitQuery</c>, the interceptor applies the lock to every generated reader
+    /// command that contains the target table.
     /// </remarks>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="dbSet"/> is <see langword="null"/>.
@@ -169,8 +171,10 @@ public static class Extensions
     /// shape not recognized by the interceptor's outer-join guard, PostgreSQL can still reject the
     /// command. The method does not perform a complete SQL parse and does not silently convert a
     /// LEFT JOIN to an INNER JOIN, because doing so would discard root rows and change semantics.
-    /// Query-splitting support for locking a split child command is intentionally deferred; this
-    /// method makes no promise that a tag is applied to a specific split-query command.
+    /// With <c>AsSplitQuery</c>, EF Core propagates the request to the reader commands for which
+    /// it is generated; the interceptor applies the requested lock in every such command that
+    /// contains the target table. This locks the target relation on a per-command basis and does
+    /// not make a split materialization into one atomic graph snapshot.
     /// </para>
     /// <para>
     /// Execute the query inside a transaction. PostgreSQL holds row locks until that transaction

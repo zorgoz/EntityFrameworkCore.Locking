@@ -9,12 +9,45 @@ $packageVersion = '1.0.0-consumer-test'
 New-Item -ItemType Directory -Path $feed, $consumer -Force | Out-Null
 
 try {
-    foreach ($project in @('Common', 'Npgsql')) {
-        $projectFile = Join-Path $root "$project\EntityFrameworkCore.Locking.$project.csproj"
-        & dotnet pack $projectFile --nologo --no-restore "-p:PackageVersion=$packageVersion" -o $feed
-        if ($LASTEXITCODE -ne 0) {
-            throw "dotnet pack failed for $project with exit code $LASTEXITCODE."
+    $projectFile = Join-Path $root 'Npgsql\EntityFrameworkCore.Locking.Npgsql.csproj'
+    & dotnet pack $projectFile --nologo --no-restore "-p:PackageVersion=$packageVersion" -o $feed
+    if ($LASTEXITCODE -ne 0) {
+        throw "dotnet pack failed for Npgsql with exit code $LASTEXITCODE."
+    }
+
+    $providerPackage = Join-Path $feed "EntityFrameworkCore.Locking.Npgsql.$packageVersion.nupkg"
+    $commonPackage = Join-Path $feed "EntityFrameworkCore.Locking.Common.$packageVersion.nupkg"
+    if (-not (Test-Path -LiteralPath $providerPackage)) {
+        throw "The provider package was not created at $providerPackage."
+    }
+    if (Test-Path -LiteralPath $commonPackage) {
+        throw 'Common must not be published as a separate package.'
+    }
+
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($providerPackage)
+    try {
+        $entries = $archive.Entries | Select-Object -ExpandProperty FullName
+        if ($entries -notcontains 'lib/net10.0/EntityFrameworkCore.Locking.Common.dll') {
+            throw 'The provider package does not contain EntityFrameworkCore.Locking.Common.dll.'
         }
+
+        $nuspec = $archive.Entries |
+            Where-Object Name -eq 'EntityFrameworkCore.Locking.Npgsql.nuspec' |
+            Select-Object -First 1
+        $reader = [System.IO.StreamReader]::new($nuspec.Open())
+        try {
+            $manifest = $reader.ReadToEnd()
+        }
+        finally {
+            $reader.Dispose()
+        }
+        if ($manifest -match '<dependency id="EntityFrameworkCore\.Locking\.Common"') {
+            throw 'The provider package must not depend on a Common package.'
+        }
+    }
+    finally {
+        $archive.Dispose()
     }
 
     @'
