@@ -4,4 +4,8 @@
     <Project Path="Npgsql/EntityFrameworkCore.Locking.Npgsql.csproj" />
     <Project Path="Tests/Npgsql/Tests.csproj" />
   </Folder>
+  <Folder Name="/SqlServer/">
+    <Project Path="SqlServer/EntityFrameworkCore.Locking.SqlServer.csproj" />
+    <Project Path="Tests/SqlServer/Tests.csproj" />
+  </Folder>
 </Solution>
