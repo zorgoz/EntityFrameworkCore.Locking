@@ -4,9 +4,9 @@
     <Nullable>enable</Nullable>
     <IsPackable>true</IsPackable>
     <PackageId>EntityFrameworkCore.Locking.Npgsql</PackageId>
-    <Version>1.0.0</Version>
-    <Description>PostgreSQL row-locking extensions and interceptors for Entity Framework Core. Engine-tested against PostgreSQL 15, 16, 17, 18, and 19.</Description>
-    <PackageReleaseNotes>Complete locking feature set supported on PostgreSQL 9.5 and later, including supported root and reference targets in split queries. Engine acceptance tests cover supported PostgreSQL major versions 15, 16, 17, 18, and 19.</PackageReleaseNotes>
+    <Version>2.0.0</Version>
+    <Description>PostgreSQL row- and table-locking extensions and interceptors for Entity Framework Core. Engine-tested against PostgreSQL 15, 16, 17, 18, and 19.</Description>
+    <PackageReleaseNotes>Row-locking feature set supported on PostgreSQL 9.5 and later, including supported root and reference targets in split queries. Table-locking feature set covers all PostgreSQL table lock modes, ONLY/descendant scope, and NOWAIT. Engine acceptance tests cover PostgreSQL major versions 15, 16, 17, 18, and 19.</PackageReleaseNotes>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Common\EntityFrameworkCore.Locking.Common.csproj" PrivateAssets="all" />

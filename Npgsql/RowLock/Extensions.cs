@@ -133,6 +133,24 @@ public static class Extensions
     }
 
     /// <summary>
+    /// Tags a composed query so the interceptor locks rows from its root entity table.
+    /// </summary>
+    /// <typeparam name="TEntity">The root entity type whose mapped table rows are locked.</typeparam>
+    /// <param name="source">The query that supplies the root entity.</param>
+    /// <param name="lockStrength">The PostgreSQL row-lock strength to request.</param>
+    /// <param name="waitMode">The behavior when an incompatible row lock is already held.</param>
+    /// <returns>A query that carries the row-lock tag and can be composed further.</returns>
+    public static IQueryable<TEntity> WithRowLock<TEntity>(
+        this IQueryable<TEntity> source,
+        LockStrength lockStrength,
+        WaitMode waitMode = WaitMode.None)
+        where TEntity : class
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return source.TagWith($"ADDLOCK:{typeof(TEntity).FullName}:{(int)lockStrength}:{(int)waitMode}");
+    }
+
+    /// <summary>
     /// Includes a reference navigation and requests a PostgreSQL row lock for that referenced
     /// entity.
     /// </summary>
