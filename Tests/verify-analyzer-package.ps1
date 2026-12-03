@@ -31,6 +31,9 @@ try {
         if ($entries -notcontains 'lib/net10.0/EntityFrameworkCore.Locking.Common.dll') {
             throw 'The provider package does not contain EntityFrameworkCore.Locking.Common.dll.'
         }
+        if ($entries -notcontains 'analyzers/dotnet/cs/AnalyzerReleases.Shipped.md') {
+            throw 'The provider package does not contain AnalyzerReleases.Shipped.md.'
+        }
 
         $nuspec = $archive.Entries |
             Where-Object Name -eq 'EntityFrameworkCore.Locking.Npgsql.nuspec' |

@@ -17,6 +17,13 @@
                       PackFolder="analyzers\dotnet\cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\Analyzers\AnalyzerReleases.Shipped.md"
+          Pack="true"
+          PackFolder="analyzers\dotnet\cs"
+          Link="AnalyzerReleases.Shipped.md"
+          Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="DotNet.ReproducibleBuilds">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
