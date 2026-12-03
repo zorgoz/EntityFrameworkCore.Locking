@@ -13,7 +13,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Caching.Memory;
 using System.IO.Hashing;
-using EntityFrameworkCore.Locking.Common;
+using EntityFrameworkCore.Locking.Npgsql.Infrastructure;
 using EntityFrameworkCore.Locking.Npgsql;
 
 namespace EntityFrameworkCore.Locking.Npgsql.RowLock;

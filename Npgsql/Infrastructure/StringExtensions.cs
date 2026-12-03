@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 
-namespace EntityFrameworkCore.Locking.Common;
+namespace EntityFrameworkCore.Locking.Npgsql.Infrastructure;
 
 /// <summary>
 /// Extension methods for <see cref="string" />.

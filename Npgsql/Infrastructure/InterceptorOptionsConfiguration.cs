@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace EntityFrameworkCore.Locking.Common;
+namespace EntityFrameworkCore.Locking.Npgsql.Infrastructure;
 
 public class InterceptorOptionsConfiguration<TDbContext, TInterceptor>
     : IDbContextOptionsConfiguration<TDbContext>

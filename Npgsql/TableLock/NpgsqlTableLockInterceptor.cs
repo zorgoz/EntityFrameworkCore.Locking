@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using EntityFrameworkCore.Locking.Common;
+using EntityFrameworkCore.Locking.Npgsql.Infrastructure;
 using EntityFrameworkCore.Locking.Npgsql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
