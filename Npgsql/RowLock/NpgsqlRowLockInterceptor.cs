@@ -54,7 +54,7 @@ public sealed class NpgsqlRowLockInterceptor : DbCommandInterceptor
     private readonly IMemoryCache cache;
 
     private static readonly Regex selectScope = new(@"\(?\s*\bSELECT\b.+?FROM", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture | RegexOptions.Singleline);
-    private static readonly Regex tableUsage = new(@"(FROM|JOIN)\s+(?<tn>(\w+)(\.""\w+"")?)(\s+AS\s+(?<alias>\w+))?", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.NonBacktracking | RegexOptions.ExplicitCapture | RegexOptions.Singleline);
+    private static readonly Regex tableUsage = new(@"(?:(?<from>FROM)|(?:(?<joinKind>LEFT|RIGHT|FULL|INNER)\s+)?(?:OUTER\s+)?(?<join>JOIN))\s+(?<tn>(?:""[^""]+""|\w+)(?:\.(?:""[^""]+""|\w+))?)(?:\s+AS\s+(?<alias>(?:""[^""]+""|\w+)))?", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.NonBacktracking | RegexOptions.ExplicitCapture | RegexOptions.Singleline);
 
     public NpgsqlRowLockInterceptor(
         ILogger<NpgsqlRowLockInterceptor> logger,
@@ -241,16 +241,42 @@ public sealed class NpgsqlRowLockInterceptor : DbCommandInterceptor
         SortedDictionary<int, List<LockDefinition>> positional = [];
 
         foreach(var scope in scopes.OrderByDescending(x => x.Key.start))
-        { 
+        {
+            var scopeSql = commandOnly[scope.Key.start..scope.Key.end];
+            var hasFullOrRightOuterJoin = Regex.IsMatch(
+                scopeSql,
+                @"\b(?:RIGHT|FULL)(?:\s+OUTER)?\s+JOIN\b",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
             // gather applicable lock based on scope end in text            
-            foreach (var table in tableUsage.Matches(commandOnly[scope.Key.start..scope.Key.end]).Cast<Match>())
+            foreach (var table in tableUsage.Matches(scopeSql).Cast<Match>())
             {
-                if(scopes.Any(x => x.Value && table.Index >= x.Key.start - scope.Key.start && table.Index <= x.Key.end - scope.Key.start)) continue; // already processed
+                var tableIndex = scope.Key.start + table.Index;
+                if (scopes.Any(x =>
+                    x.Key != scope.Key &&
+                    x.Value &&
+                    tableIndex >= x.Key.start &&
+                    tableIndex <= x.Key.end))
+                {
+                    continue;
+                }
 
                 if (!definitions.TryGetValue(table.Groups["tn"].Value, out var references)) continue; // not a table we're interested in
 
+                var joinKind = table.Groups["joinKind"].Value;
+                if (hasFullOrRightOuterJoin ||
+                    joinKind.Equals("LEFT", StringComparison.OrdinalIgnoreCase) ||
+                    joinKind.Equals("FULL", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException(
+                        $"Cannot lock table {table.Groups["tn"].Value} through alias '{table.Groups["alias"].Value}': " +
+                        "the generated SQL places or may place the target on the nullable side of an outer join. " +
+                        "Query and lock that entity through its DbSet in the same transaction.");
+                }
+
                 var idx = references.Count++;
-                references.Locks[idx].Alias = table.Groups["alias"].Value;
+                var alias = table.Groups["alias"].Value;
+                references.Locks[idx].Alias = alias.Length > 0 ? alias : null;
 
                 if (positional.TryGetValue(scope.Key.end, out var locks))
                 {
