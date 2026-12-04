@@ -16,20 +16,19 @@ try {
     }
 
     $providerPackage = Join-Path $feed "EntityFrameworkCore.Locking.Npgsql.$packageVersion.nupkg"
-    $commonPackage = Join-Path $feed "EntityFrameworkCore.Locking.Common.$packageVersion.nupkg"
     if (-not (Test-Path -LiteralPath $providerPackage)) {
         throw "The provider package was not created at $providerPackage."
-    }
-    if (Test-Path -LiteralPath $commonPackage) {
-        throw 'Common must not be published as a separate package.'
     }
 
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [System.IO.Compression.ZipFile]::OpenRead($providerPackage)
     try {
         $entries = $archive.Entries | Select-Object -ExpandProperty FullName
-        if ($entries -notcontains 'lib/net10.0/EntityFrameworkCore.Locking.Common.dll') {
-            throw 'The provider package does not contain EntityFrameworkCore.Locking.Common.dll.'
+        if ($entries -notcontains 'lib/net10.0/EntityFrameworkCore.Locking.Npgsql.dll') {
+            throw 'The provider package does not contain EntityFrameworkCore.Locking.Npgsql.dll.'
+        }
+        if ($entries -notcontains 'analyzers/dotnet/cs/EntityFrameworkCore.Locking.Npgsql.Analyzers.dll') {
+            throw 'The provider package does not contain the Npgsql analyzer.'
         }
         if ($entries -notcontains 'analyzers/dotnet/cs/AnalyzerReleases.Shipped.md') {
             throw 'The provider package does not contain AnalyzerReleases.Shipped.md.'
@@ -45,8 +44,11 @@ try {
         finally {
             $reader.Dispose()
         }
-        if ($manifest -match '<dependency id="EntityFrameworkCore\.Locking\.Common"') {
-            throw 'The provider package must not depend on a Common package.'
+        if ($entries | Where-Object { $_ -like '*EntityFrameworkCore.Locking.Common*' }) {
+            throw 'The provider package must not contain a Common assembly or package dependency.'
+        }
+        if ($manifest -match 'EntityFrameworkCore\.Locking\.Common') {
+            throw 'The provider package must not reference a Common package.'
         }
     }
     finally {

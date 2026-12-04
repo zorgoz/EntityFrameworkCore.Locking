@@ -7,18 +7,23 @@
     <Version>2.0.0</Version>
     <Description>PostgreSQL row- and table-locking extensions and interceptors for Entity Framework Core. Engine-tested against PostgreSQL 15, 16, 17, 18, and 19.</Description>
     <PackageReleaseNotes>Row-locking feature set supported on PostgreSQL 9.5 and later, including supported root and reference targets in split queries. Table-locking feature set covers all PostgreSQL table lock modes, ONLY/descendant scope, and NOWAIT. Engine acceptance tests cover PostgreSQL major versions 15, 16, 17, 18, and 19.</PackageReleaseNotes>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Analyzers\EntityFrameworkCore.Locking.Npgsql.Analyzers.csproj"
                       ReferenceOutputAssembly="false"
                       OutputItemType="Analyzer"
-                      PrivateAssets="all"
-                      PackFolder="analyzers\dotnet\cs" />
+                      PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\Analyzers\bin\$(Configuration)\netstandard2.0\EntityFrameworkCore.Locking.Npgsql.Analyzers.dll"
+          Pack="true"
+          PackagePath="analyzers\dotnet\cs"
+          Visible="false" />
     <None Include="..\Analyzers\AnalyzerReleases.Shipped.md"
           Pack="true"
-          PackFolder="analyzers\dotnet\cs"
+          PackagePath="analyzers\dotnet\cs"
           Link="AnalyzerReleases.Shipped.md"
           Visible="false" />
   </ItemGroup>
@@ -28,10 +33,6 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
-    <PackageReference Include="NuGetizer">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
     <PackageReference Include="System.IO.Hashing" />
   </ItemGroup>
 </Project>
