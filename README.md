@@ -1,6 +1,6 @@
 # EntityFrameworkCore.Locking
 
-Provider-specific row and table locking for EF Core 10 / .NET 10.
+Provider-specific row and table locking for EF Core 8 and 10 on .NET 8 and 10.
 
 ## Packages
 

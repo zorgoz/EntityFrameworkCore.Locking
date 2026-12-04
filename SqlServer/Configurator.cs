@@ -51,15 +51,23 @@ public static class Configurator
         where TContext : DbContext
     {
         ArgumentNullException.ThrowIfNull(services);
+#if NET8_0
+        services.AddDbContext<TContext>((serviceProvider, optionsBuilder) =>
+            optionsBuilder.AddInterceptors(serviceProvider.GetRequiredService<SqlServerLockInterceptor>()));
+        return services;
+#else
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDbContextOptionsConfiguration<TContext>,
             LockInterceptorOptionsConfiguration<TContext>>());
         return services;
+#endif
     }
 }
 
+#if !NET8_0
 internal sealed class LockInterceptorOptionsConfiguration<TContext>(SqlServerLockInterceptor interceptor)
     : IDbContextOptionsConfiguration<TContext> where TContext : DbContext
 {
     public void Configure(IServiceProvider serviceProvider, DbContextOptionsBuilder optionsBuilder)
         => optionsBuilder.AddInterceptors(interceptor);
 }
+#endif

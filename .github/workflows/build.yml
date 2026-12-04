@@ -1,0 +1,102 @@
+name: Build and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the generated NuGet packages
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore
+        run: dotnet restore EntityFrameworkCore.Locking.slnx
+
+      - name: Build
+        run: dotnet build EntityFrameworkCore.Locking.slnx --configuration Release --no-restore --nologo
+
+      - name: Test PostgreSQL syntax and analyzer contracts
+        run: >-
+          dotnet test Tests/Npgsql/Tests.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --nologo
+          --filter "FullyQualifiedName~.RowLock.|FullyQualifiedName~.TableLock.|FullyQualifiedName~NullableReferenceNavigationAnalyzerTests"
+
+      - name: Test SQL Server syntax and contracts
+        run: >-
+          dotnet test Tests/SqlServer/Tests.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --nologo
+          --filter "Tier=Syntax"
+
+      - name: Pack provider packages
+        run: |
+          dotnet pack Npgsql/EntityFrameworkCore.Locking.Npgsql.csproj --configuration Release --no-build --no-restore --nologo --output artifacts
+          dotnet pack SqlServer/EntityFrameworkCore.Locking.SqlServer.csproj --configuration Release --no-build --no-restore --nologo --output artifacts
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    name: Publish to NuGet
+    needs: build
+    if: >-
+      github.event_name == 'release' ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-packages
+          path: artifacts
+
+      - name: NuGet login
+        uses: NuGet/login@v1
+        id: nuget
+        with:
+          user: ${{ github.repository_owner }}
+
+      - name: Stage packages
+        run: |
+          for package in artifacts/*.nupkg; do
+            dotnet package stage push "$package" \
+              --group automated \
+              --api-key "${{ steps.nuget.outputs.NUGET_API_KEY }}" \
+              --source https://api.nuget.org/v3/index.json
+          done

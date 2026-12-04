@@ -1,3 +1,4 @@
+#if !NET8_0
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -18,3 +19,4 @@ public class InterceptorOptionsConfiguration<TDbContext, TInterceptor>
     public void Configure(IServiceProvider serviceProvider, DbContextOptionsBuilder optionsBuilder)
         => optionsBuilder.AddInterceptors(serviceProvider.GetRequiredService<TInterceptor>());
 }
+#endif

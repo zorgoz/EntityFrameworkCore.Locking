@@ -64,11 +64,20 @@ public static class Configurator
         where TContext : DbContext
     {
         ArgumentNullException.ThrowIfNull(services);
+#if NET8_0
+        services.AddDbContext<TContext>((serviceProvider, optionsBuilder) =>
+            optionsBuilder.AddInterceptors(
+                serviceProvider.GetRequiredService<NpgsqlRowLockInterceptor>(),
+                serviceProvider.GetRequiredService<NpgsqlTableLockInterceptor>()));
+        return services;
+#else
         return services.AddSingleton<IDbContextOptionsConfiguration<TContext>,
             LockInterceptorOptionsConfiguration<TContext>>();
+#endif
     }
 }
 
+#if !NET8_0
 internal sealed class LockInterceptorOptionsConfiguration<TContext>(
     NpgsqlRowLockInterceptor rowLockInterceptor,
     NpgsqlTableLockInterceptor tableLockInterceptor)
@@ -78,3 +87,4 @@ internal sealed class LockInterceptorOptionsConfiguration<TContext>(
     public void Configure(IServiceProvider serviceProvider, DbContextOptionsBuilder optionsBuilder)
         => optionsBuilder.AddInterceptors(rowLockInterceptor, tableLockInterceptor);
 }
+#endif

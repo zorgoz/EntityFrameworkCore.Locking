@@ -1,6 +1,7 @@
 # EntityFrameworkCore.Locking.SqlServer
 
-SQL Server-specific row/key and table-locking extensions for EF Core 10 / .NET 10.
+SQL Server-specific row/key and table-locking extensions for EF Core 8 and 10
+on .NET 8 and 10.
 Engine-tested against SQL Server 2017 (14.0.3456.2), 2019 (15.0.4430.1),
 2022 (16.0.4325.4), and 2025 (17.0.5065.9), with RCSI enabled and disabled.
 Official container images are pinned by digest in the engine fixture.

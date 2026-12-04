@@ -1,6 +1,7 @@
 # EntityFrameworkCore.Locking.Npgsql
 
-PostgreSQL-specific row and table locking extensions for EF Core 10 / .NET 10.
+PostgreSQL-specific row and table locking extensions for EF Core 8 and 10 on
+.NET 8 and 10.
 Engine-tested against PostgreSQL 15, 16, 17, 18, and 19.
 The complete row-locking feature set requires PostgreSQL 9.5 or later, but
 engine-acceptance coverage is limited to the officially supported majors above.
