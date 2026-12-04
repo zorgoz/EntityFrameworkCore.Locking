@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>true</IsPackable>
     <PackageId>zorgoz.EntityFrameworkCore.Locking.SqlServer</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Description>SQL Server row- and table-locking extensions for Entity Framework Core. Engine-tested against SQL Server 2017, 2019, 2022, and 2025.</Description>
     <PackageReleaseNotes>Native row/key and table hints, reference-navigation locking, and query-wide lock timeouts with session-state restoration. Engine acceptance tested against SQL Server 2017 (14.0.3456.2), 2019 (15.0.4430.1), 2022 (16.0.4325.4), and 2025 (17.0.5065.9), including RCSI enabled and disabled.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -27,7 +27,8 @@
                       Condition="'$(TargetFramework)' == 'net8.0'"
                       VersionOverride="8.0.34" />
     <PackageReference Include="Microsoft.SqlServer.TransactSql.ScriptDom" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs"
+                      Condition="'$(TargetFramework)' == 'net10.0'" />
     <None Include="README.md" Pack="true" PackagePath="\" />
     <InternalsVisibleTo Include="EntityFrameworkCore.Locking.SqlServer.Tests" />
   </ItemGroup>
