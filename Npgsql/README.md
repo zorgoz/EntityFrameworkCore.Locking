@@ -1,4 +1,4 @@
-# EntityFrameworkCore.Locking.Npgsql
+# zorgoz.EntityFrameworkCore.Locking.Npgsql
 
 PostgreSQL-specific row and table locking extensions for EF Core 8 and 10 on
 .NET 8 and 10.

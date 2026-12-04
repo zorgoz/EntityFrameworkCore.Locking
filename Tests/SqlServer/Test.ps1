@@ -5,7 +5,7 @@ dotnet test $project --filter 'Tier=Syntax' --nologo -v quiet
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if ($SyntaxOnly) { exit 0 }
 
-$assembly = Join-Path $PSScriptRoot 'bin\Debug\net10.0\EntityFrameworkCore.Locking.SqlServer.Tests.dll'
+$assembly = Join-Path $PSScriptRoot 'bin\Debug\net11.0\EntityFrameworkCore.Locking.SqlServer.Tests.dll'
 $previousGate = $env:EFLSS_SYNTAX_ASSEMBLY
 try {
     $env:EFLSS_SYNTAX_ASSEMBLY = (Get-FileHash -LiteralPath $assembly -Algorithm SHA256).Hash

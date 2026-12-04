@@ -10,12 +10,12 @@ New-Item -ItemType Directory -Path $feed, $consumer -Force | Out-Null
 
 try {
     $projectFile = Join-Path $root 'Npgsql\EntityFrameworkCore.Locking.Npgsql.csproj'
-    & dotnet pack $projectFile --nologo --no-restore "-p:PackageVersion=$packageVersion" -o $feed
+    & dotnet pack $projectFile --nologo "-p:PackageVersion=$packageVersion" -o $feed
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet pack failed for Npgsql with exit code $LASTEXITCODE."
     }
 
-    $providerPackage = Join-Path $feed "EntityFrameworkCore.Locking.Npgsql.$packageVersion.nupkg"
+    $providerPackage = Join-Path $feed "zorgoz.EntityFrameworkCore.Locking.Npgsql.$packageVersion.nupkg"
     if (-not (Test-Path -LiteralPath $providerPackage)) {
         throw "The provider package was not created at $providerPackage."
     }
@@ -35,7 +35,7 @@ try {
         }
 
         $nuspec = $archive.Entries |
-            Where-Object Name -eq 'EntityFrameworkCore.Locking.Npgsql.nuspec' |
+            Where-Object Name -eq 'zorgoz.EntityFrameworkCore.Locking.Npgsql.nuspec' |
             Select-Object -First 1
         $reader = [System.IO.StreamReader]::new($nuspec.Open())
         try {
@@ -65,7 +65,7 @@ try {
   </packageSources>
   <packageSourceMapping>
     <packageSource key="local">
-      <package pattern="EntityFrameworkCore.Locking.*" />
+      <package pattern="zorgoz.EntityFrameworkCore.*" />
     </packageSource>
     <packageSource key="nuget.org">
       <package pattern="*" />
@@ -81,7 +81,7 @@ try {
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="EntityFrameworkCore.Locking.Npgsql" Version="$packageVersion" />
+    <PackageReference Include="zorgoz.EntityFrameworkCore.Locking.Npgsql" Version="$packageVersion" />
   </ItemGroup>
 </Project>
 "@ | Set-Content -Path (Join-Path $consumer 'Consumer.csproj') -Encoding utf8

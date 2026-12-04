@@ -1,4 +1,4 @@
-# EntityFrameworkCore.Locking.SqlServer
+# zorgoz.EntityFrameworkCore.Locking.SqlServer
 
 SQL Server-specific row/key and table-locking extensions for EF Core 8 and 10
 on .NET 8 and 10.

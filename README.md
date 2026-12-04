@@ -6,15 +6,15 @@ Provider-specific row and table locking for EF Core 8 and 10 on .NET 8 and 10.
 
 | Provider | Package | Tested versions |
 |---|---|---|
-| PostgreSQL | `EntityFrameworkCore.Locking.Npgsql` | 15, 16, 17, 18, 19 |
-| SQL Server | `EntityFrameworkCore.Locking.SqlServer` | 2017, 2019, 2022, 2025 |
+| PostgreSQL | `zorgoz.EntityFrameworkCore.Locking.Npgsql` | 15, 16, 17, 18, 19 |
+| SQL Server | `zorgoz.EntityFrameworkCore.Locking.SqlServer` | 2017, 2019, 2022, 2025 |
 
 Install the package for your database provider:
 
 ```console
-dotnet add package EntityFrameworkCore.Locking.Npgsql
+dotnet add package zorgoz.EntityFrameworkCore.Locking.Npgsql
 # or
-dotnet add package EntityFrameworkCore.Locking.SqlServer
+dotnet add package zorgoz.EntityFrameworkCore.Locking.SqlServer
 ```
 
 ## Usage
