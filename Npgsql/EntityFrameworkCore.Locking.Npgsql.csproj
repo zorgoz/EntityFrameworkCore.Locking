@@ -8,6 +8,12 @@
     <Description>PostgreSQL row- and table-locking extensions and interceptors for Entity Framework Core. Engine-tested against PostgreSQL 15, 16, 17, 18, and 19.</Description>
     <PackageReleaseNotes>Row-locking feature set supported on PostgreSQL 9.5 and later, including supported root and reference targets in split queries. Table-locking feature set covers all PostgreSQL table lock modes, ONLY/descendant scope, and NOWAIT. Engine acceptance tests cover PostgreSQL major versions 15, 16, 17, 18, and 19.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/zorgoz/EntityFrameworkCore.Locking</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/zorgoz/EntityFrameworkCore.Locking.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EmbedAllSources>true</EmbedAllSources>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Analyzers\EntityFrameworkCore.Locking.Npgsql.Analyzers.csproj"

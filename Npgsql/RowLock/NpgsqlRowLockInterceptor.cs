@@ -33,6 +33,7 @@ internal static partial class Loggers
     public static partial void Served(ILogger logger, string key, bool fromCache);
 }
 
+/// <summary>Rewrites tagged Npgsql reader commands to add PostgreSQL row-lock clauses.</summary>
 public sealed class NpgsqlRowLockInterceptor : DbCommandInterceptor
 {
     private static readonly Dictionary<LockStrength, string> strengths =
@@ -57,6 +58,10 @@ public sealed class NpgsqlRowLockInterceptor : DbCommandInterceptor
     private static readonly Regex selectScope = new(@"\(?\s*\bSELECT\b.+?FROM", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture | RegexOptions.Singleline);
     private static readonly Regex tableUsage = new(@"(?:(?<from>FROM)|(?:(?<joinKind>LEFT|RIGHT|FULL|INNER)\s+)?(?:OUTER\s+)?(?<join>JOIN))\s+(?<tn>(?:""[^""]+""|\w+)(?:\.(?:""[^""]+""|\w+))?)(?:\s+AS\s+(?<alias>(?:""[^""]+""|\w+)))?", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.NonBacktracking | RegexOptions.ExplicitCapture | RegexOptions.Singleline);
 
+    /// <summary>Initializes a row-lock interceptor.</summary>
+    /// <param name="logger">The logger used for rewrite diagnostics.</param>
+    /// <param name="configuration">The cache configuration.</param>
+    /// <param name="cache">The rewrite cache.</param>
     public NpgsqlRowLockInterceptor(
         ILogger<NpgsqlRowLockInterceptor> logger,
         LockCacheConfiguration configuration,
@@ -69,6 +74,7 @@ public sealed class NpgsqlRowLockInterceptor : DbCommandInterceptor
         this.cache = cache;
     }
 
+    /// <inheritdoc />
     public override InterceptionResult<DbDataReader> ReaderExecuting(
         DbCommand command,
         CommandEventData eventData,
@@ -79,6 +85,7 @@ public sealed class NpgsqlRowLockInterceptor : DbCommandInterceptor
         return result;
     }
 
+    /// <inheritdoc />
     public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
         DbCommand command,
         CommandEventData eventData,

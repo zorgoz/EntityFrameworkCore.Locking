@@ -104,9 +104,9 @@ the final join shape.
 
 ## Package symbols
 
-The package uses standard .NET SDK packaging and reproducible-build settings.
-Portable symbols and Source Link metadata are produced according to the
-checkout's Git remote and CI/source publication configuration.
+The package uses reproducible-build settings. Portable symbols and Source Link
+metadata are produced according to the checkout's Git remote and CI/source
+publication configuration.
 
 ## Validation
 
